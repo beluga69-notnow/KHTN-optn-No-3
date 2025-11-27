@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám Phá Dãy Hoạt Động Hóa Học Kim Loại</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 32px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: #e74c3c;
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .lesson-info {
+            background: linear-gradient(135deg, #3498db, #2ecc71);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .game-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border-color: #3498db;
+        }
+        
+        .game-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .game-title {
+            color: #2c3e50;
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .game-description {
+            color: #7f8c8d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        /* Game containers */
+        .game-container {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        /* Game 1: Sắp xếp kim loại */
+        .metal-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .metal-item {
+            background: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: grab;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .metal-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        
+        .metal-item.dragging {
+            opacity: 0.5;
+        }
+        
+        .sequence-area {
+            display: flex;
+            justify-content: space-between;
+            margin: 30px 0;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 10px;
+            min-height: 100px;
+            border: 2px dashed #bdc3c7;
+        }
+        
+        .sequence-slot {
+            flex: 1;
+            margin: 0 5px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+            border: 2px solid #3498db;
+            transition: all 0.3s;
+        }
+        
+        .sequence-slot.highlight {
+            background: #d5f5e3;
+            border-color: #27ae60;
+        }
+        
+        /* Game 2: Dự đoán phản ứng */
+        .reaction-setup {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: center;
+            margin: 30px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .chemical-item {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .chemical-symbol {
+            font-size: 32px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        
+        .reaction-arrow {
+            font-size: 36px;
+            color: #3498db;
+        }
+        
+        .prediction-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .prediction-option {
+            padding: 15px;
+            background: #ecf0f1;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .prediction-option:hover {
+            background: #d6eaf8;
+            border-color: #3498db;
+        }
+        
+        .prediction-option.selected {
+            background: #d5f5e3;
+            border-color: #27ae60;
+        }
+        
+        /* Game 3: Thí nghiệm ảo */
+        .lab-setup {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .lab-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .lab-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        
+        .lab-item.selected {
+            border-color: #3498db;
+            background: #ebf5fb;
+        }
+        
+        .experiment-result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #2c3e50;
+        }
+        
+        /* Common buttons */
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 10px 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 15px;
+        }
+        
+        .feedback {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .feedback.correct {
+            background: #d5f5e3;
+            color: #27ae60;
+            border: 2px solid #27ae60;
+        }
+        
+        .feedback.incorrect {
+            background: #fadbd8;
+            color: #e74c3c;
+            border: 2px solid #e74c3c;
+        }
+        
+        .score-display {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .periodic-hint {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 KHÁM PHÁ DÃY HOẠT ĐỘNG HÓA HỌC KIM LOẠI</h1>
+            <div class="subtitle">Bài 16 - KHTN 9 - Bộ sách Cánh Diều</div>
+        </header>
+        
+        <div class="lesson-info">
+            <h2>🎯 Mục tiêu bài học</h2>
+            <p>Hiểu được dãy hoạt động hóa học của kim loại và vận dụng để dự đoán khả năng phản ứng của các kim loại</p>
+        </div>
+
+        <!-- Game Selection -->
+        <div class="game-selection">
+            <div class="game-card" onclick="showGame(1)">
+                <div class="game-icon">🧩</div>
+                <div class="game-title">SẮP XẾP THỨ TỰ HOẠT ĐỘNG</div>
+                <div class="game-description">Kéo thả các kim loại vào đúng vị trí trong dãy hoạt động hóa học</div>
+            </div>
+            
+            <div class="game-card" onclick="showGame(2)">
+                <div class="game-icon">⚗️</div>
+                <div class="game-title">DỰ ĐOÁN PHẢN ỨNG</div>
+                <div class="game-description">Dự đoán kim loại nào đẩy được kim loại nào ra khỏi dung dịch muối</div>
+            </div>
+            
+            <div class="game-card" onclick="showGame(3)">
+                <div class="game-icon">🔍</div>
+                <div class="game-title">THÍ NGHIỆM ẢO</div>
+                <div class="game-description">Thực hiện thí nghiệm ảo để kiểm tra tính hoạt động của kim loại</div>
+            </div>
+        </div>
+
+        <!-- Game 1: Sắp xếp kim loại -->
+        <div id="game1" class="game-container">
+            <h2>🧩 SẮP XẾP DÃY HOẠT ĐỘNG KIM LOẠI</h2>
+            <p>Sắp xếp các kim loại theo thứ tự giảm dần tính hoạt động hóa học:</p>
+            
+            <div class="periodic-hint">
+                💡 <strong>Gợi ý:</strong> K, Na, Ca, Mg, Al, Zn, Fe, Pb, H, Cu, Ag, Au
+            </div>
+            
+            <div class="metal-list" id="metalPool">
+                <!-- Metals will be added by JavaScript -->
+            </div>
+            
+            <div class="sequence-area" id="sequenceArea">
+                <div class="sequence-slot" data-position="1">Vị trí 1<br>(Hoạt động nhất)</div>
+                <div class="sequence-slot" data-position="2">Vị trí 2</div>
+                <div class="sequence-slot" data-position="3">Vị trí 3</div>
+                <div class="sequence-slot" data-position="4">Vị trí 4</div>
+                <div class="sequence-slot" data-position="5">Vị trí 5</div>
+                <div class="sequence-slot" data-position="6">Vị trí 6</div>
+            </div>
+            
+            <div class="feedback" id="game1Feedback"></div>
+            
+            <div class="navigation">
+                <button class="btn btn-warning" onclick="checkGame1()">✅ Kiểm tra</button>
+                <button class="btn" onclick="resetGame1()">🔄 Làm lại</button>
+                <button class="btn btn-danger" onclick="showGameSelection()">← Quay lại</button>
+            </div>
+        </div>
+
+        <!-- Game 2: Dự đoán phản ứng -->
+        <div id="game2" class="game-container">
+            <h2>⚗️ DỰ ĐOÁN PHẢN ỨNG ĐẨY KIM LOẠI</h2>
+            <p>Chọn kim loại có thể đẩy được kim loại trong dung dịch muối:</p>
+            
+            <div class="reaction-setup">
+                <div class="chemical-item">
+                    <div class="chemical-symbol" id="metal1">Fe</div>
+                    <div>Kim loại</div>
+                </div>
+                
+                <div class="reaction-arrow">+</div>
+                
+                <div class="chemical-item">
+                    <div class="chemical-symbol" id="saltSolution">CuSO₄</div>
+                    <div>Dung dịch muối</div>
+                </div>
+                
+                <div class="reaction-arrow">→ ?</div>
+                
+                <div class="chemical-item">
+                    <div class="chemical-symbol">?</div>
+                    <div>Kết quả</div>
+                </div>
+            </div>
+            
+            <div class="prediction-options" id="predictionOptions">
+                <!-- Options will be added by JavaScript -->
+            </div>
+            
+            <div class="feedback" id="game2Feedback"></div>
+            
+            <div class="navigation">
+                <button class="btn btn-success" onclick="nextQuestionGame2()">➡️ Câu tiếp theo</button>
+                <button class="btn btn-danger" onclick="showGameSelection()">← Quay lại</button>
+            </div>
+        </div>
+
+        <!-- Game 3: Thí nghiệm ảo -->
+        <div id="game3" class="game-container">
+            <h2>🔍 THÍ NGHIỆM ẢO - KIỂM TRA TÍNH HOẠT ĐỘNG</h2>
+            <p>Chọn kim loại và dung dịch để thực hiện thí nghiệm:</p>
+            
+            <div class="lab-setup">
+                <div>
+                    <h3>🔬 Chọn kim loại:</h3>
+                    <div id="metalSelection">
+                        <!-- Metal options will be added by JavaScript -->
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>🧪 Chọn dung dịch:</h3>
+                    <div id="solutionSelection">
+                        <!-- Solution options will be added by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-success" onclick="performExperiment()" style="width: 100%; margin: 20px 0;">
+                🚀 THỰC HIỆN THÍ NGHIỆM
+            </button>
+            
+            <div class="experiment-result" id="experimentResult">
+                Kết quả thí nghiệm sẽ hiển thị ở đây...
+            </div>
+            
+            <div class="navigation">
+                <button class="btn" onclick="resetExperiment()">🧹 Dọn phòng thí nghiệm</button>
+                <button class="btn btn-danger" onclick="showGameSelection()">← Quay lại</button>
+            </div>
+        </div>
+
+        <!-- Score Display -->
+        <div class="score-display">
+            🏆 Điểm số: <span id="totalScore">0</span> điểm
+        </div>
+    </div>
+
+    <script>
+        // ========== DỮ LIỆU DÃY HOẠT ĐỘNG KIM LOẠI ==========
+        const activitySeries = [
+            'K', 'Na', 'Ca', 'Mg', 'Al', 'Zn', 'Fe', 'Pb', 'H', 'Cu', 'Ag', 'Au'
+        ];
+
+        const metalNames = {
+            'K': 'Kali',
+            'Na': 'Natri',
+            'Ca': 'Canxi',
+            'Mg': 'Magie',
+            'Al': 'Nhôm',
+            'Zn': 'Kẽm',
+            'Fe': 'Sắt',
+            'Pb': 'Chì',
+            'H': 'Hydro',
+            'Cu': 'Đồng',
+            'Ag': 'Bạc',
+            'Au': 'Vàng'
+        };
+
+        // ========== BIẾN TOÀN CỤC ==========
+        let totalScore = 0;
+        let currentGame2Question = 0;
+
+        // ========== GAME 1: SẮP XẾP KIM LOẠI ==========
+        function initializeGame1() {
+            const metalPool = document.getElementById('metalPool');
+            metalPool.innerHTML = '';
+            
+            // Tạo bản sao và xáo trộn dãy kim loại
+            const shuffledMetals = [...activitySeries].sort(() => Math.random() - 0.5);
+            
+            shuffledMetals.forEach(metal => {
+                const metalElement = document.createElement('div');
+                metalElement.className = 'metal-item';
+                metalElement.textContent = `${metal} (${metalNames[metal]})`;
+                metalElement.draggable = true;
+                metalElement.dataset.metal = metal;
+                
+                metalElement.addEventListener('dragstart', handleDragStart);
+                metalElement.addEventListener('dragend', handleDragEnd);
+                
+                metalPool.appendChild(metalElement);
+            });
+            
+            // Thiết lập các ô sắp xếp
+            const sequenceSlots = document.querySelectorAll('.sequence-slot');
+            sequenceSlots.forEach(slot => {
+                slot.addEventListener('dragover', handleDragOver);
+                slot.addEventListener('drop', handleDrop);
+            });
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.metal);
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.target.classList.add('highlight');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('highlight');
+            
+            const metal = e.dataTransfer.getData('text/plain');
+            const draggedElement = document.querySelector(`.metal-item[data-metal="${metal}"]`);
+            
+            if (draggedElement && !e.target.querySelector('.metal-item')) {
+                const newElement = draggedElement.cloneNode(true);
+                newElement.draggable = false;
+                newElement.style.cursor = 'default';
+                e.target.innerHTML = '';
+                e.target.appendChild(newElement);
+                
+                // Xóa phần tử gốc khỏi pool
+                draggedElement.remove();
+            }
+        }
+
+        function checkGame1() {
+            const sequenceSlots = document.querySelectorAll('.sequence-slot');
+            const userSequence = [];
+            
+            sequenceSlots.forEach(slot => {
+                const metalElement = slot.querySelector('.metal-item');
+                if (metalElement) {
+                    userSequence.push(metalElement.dataset.metal);
+                }
+            });
+            
+            const feedback = document.getElementById('game1Feedback');
+            
+            if (userSequence.length !== 6) {
+                feedback.textContent = '❌ Vui lòng sắp xếp đủ 6 kim loại!';
+                feedback.className = 'feedback incorrect';
+                return;
+            }
+            
+            // Kiểm tra xem dãy có đúng không
+            let correctCount = 0;
+            userSequence.forEach((metal, index) => {
+                if (metal === activitySeries[index]) {
+                    correctCount++;
+                }
+            });
+            
+            if (correctCount === 6) {
+                feedback.innerHTML = '✅ <strong>Chính xác!</strong> Bạn đã sắp xếp đúng dãy hoạt động hóa học!';
+                feedback.className = 'feedback correct';
+                totalScore += 30;
+                updateScore();
+            } else {
+                feedback.innerHTML = `❌ Chưa chính xác! Bạn đúng ${correctCount}/6 vị trí. Dãy đúng là: ${activitySeries.slice(0,6).join(' → ')}`;
+                feedback.className = 'feedback incorrect';
+            }
+        }
+
+        function resetGame1() {
+            initializeGame1();
+            document.getElementById('game1Feedback').textContent = '';
+        }
+
+        // ========== GAME 2: DỰ ĐOÁN PHẢN ỨNG ==========
+        const reactionQuestions = [
+            {
+                metal: 'Zn',
+                salt: 'CuSO₄',
+                correctAnswer: 'Có phản ứng',
+                explanation: 'Kẽm hoạt động mạnh hơn đồng nên đẩy được đồng ra khỏi dung dịch CuSO₄'
+            },
+            {
+                metal: 'Cu',
+                salt: 'AgNO₃',
+                correctAnswer: 'Có phản ứng',
+                explanation: 'Đồng hoạt động mạnh hơn bạc nên đẩy được bạc ra khỏi dung dịch AgNO₃'
+            },
+            {
+                metal: 'Ag',
+                salt: 'CuSO₄',
+                correctAnswer: 'Không phản ứng',
+                explanation: 'Bạc hoạt động yếu hơn đồng nên không đẩy được đồng ra khỏi dung dịch'
+            },
+            {
+                metal: 'Fe',
+                salt: 'ZnSO₄',
+                correctAnswer: 'Không phản ứng',
+                explanation: 'Sắt hoạt động yếu hơn kẽm nên không đẩy được kẽm ra khỏi dung dịch'
+            }
+        ];
+
+        function initializeGame2() {
+            currentGame2Question = 0;
+            showQuestionGame2();
+        }
+
+        function showQuestionGame2() {
+            const question = reactionQuestions[currentGame2Question];
+            
+            document.getElementById('metal1').textContent = question.metal;
+            document.getElementById('saltSolution').textContent = question.salt;
+            
+            const optionsContainer = document.getElementById('predictionOptions');
+            optionsContainer.innerHTML = '';
+            
+            const options = ['Có phản ứng', 'Không phản ứng'];
+            options.forEach(option => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'prediction-option';
+                optionElement.textContent = option;
+                optionElement.onclick = function() {
+                    // Bỏ chọn tất cả
+                    document.querySelectorAll('.prediction-option').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    // Chọn option này
+                    this.classList.add('selected');
+                    
+                    // Kiểm tra kết quả
+                    const feedback = document.getElementById('game2Feedback');
+                    if (this.textContent === question.correctAnswer) {
+                        feedback.innerHTML = `✅ <strong>Đúng!</strong> ${question.explanation}`;
+                        feedback.className = 'feedback correct';
+                        totalScore += 10;
+                        updateScore();
+                    } else {
+                        feedback.innerHTML = `❌ <strong>Sai!</strong> ${question.explanation}`;
+                        feedback.className = 'feedback incorrect';
+                    }
+                };
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            document.getElementById('game2Feedback').textContent = '';
+        }
+
+        function nextQuestionGame2() {
+            currentGame2Question = (currentGame2Question + 1) % reactionQuestions.length;
+            showQuestionGame2();
+        }
+
+        // ========== GAME 3: THÍ NGHIỆM ẢO ==========
+        const experimentMetals = ['K', 'Na', 'Mg', 'Zn', 'Fe', 'Cu', 'Ag'];
+        const experimentSolutions = ['HCl', 'CuSO₄', 'AgNO₃', 'H₂O'];
+
+        function initializeGame3() {
+            const metalSelection = document.getElementById('metalSelection');
+            const solutionSelection = document.getElementById('solutionSelection');
+            
+            metalSelection.innerHTML = '';
+            solutionSelection.innerHTML = '';
+            
+            experimentMetals.forEach(metal => {
+                const metalElement = document.createElement('div');
+                metalElement.className = 'lab-item';
+                metalElement.innerHTML = `<strong>${metal}</strong><br>${metalNames[metal]}`;
+                metalElement.dataset.metal = metal;
+                metalElement.onclick = function() {
+                    document.querySelectorAll('#metalSelection .lab-item').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                };
+                metalSelection.appendChild(metalElement);
+            });
+            
+            experimentSolutions.forEach(solution => {
+                const solutionElement = document.createElement('div');
+                solutionElement.className = 'lab-item';
+                solutionElement.innerHTML = `<strong>${solution}</strong><br>${getSolutionName(solution)}`;
+                solutionElement.dataset.solution = solution;
+                solutionElement.onclick = function() {
+                    document.querySelectorAll('#solutionSelection .lab-item').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                };
+                solutionSelection.appendChild(solutionElement);
+            });
+        }
+
+        function getSolutionName(solution) {
+            const names = {
+                'HCl': 'Axit clohidric',
+                'CuSO₄': 'Đồng sunfat',
+                'AgNO₃': 'Bạc nitrat',
+                'H₂O': 'Nước'
+            };
+            return names[solution] || solution;
+        }
+
+        function performExperiment() {
+            const selectedMetal = document.querySelector('#metalSelection .lab-item.selected');
+            const selectedSolution = document.querySelector('#solutionSelection .lab-item.selected');
+            const resultElement = document.getElementById('experimentResult');
+            
+            if (!selectedMetal || !selectedSolution) {
+                resultElement.innerHTML = '❌ Vui lòng chọn cả kim loại và dung dịch!';
+                resultElement.style.background = '#fadbd8';
+                resultElement.style.color = '#e74c3c';
+                return;
+            }
+            
+            const metal = selectedMetal.dataset.metal;
+            const solution = selectedSolution.dataset.solution;
+            
+            let result = '';
+            let color = '';
+            
+            // Logic thí nghiệm dựa trên dãy hoạt động
+            if (solution === 'HCl') {
+                if (['K', 'Na', 'Ca', 'Mg', 'Al', 'Zn', 'Fe'].includes(metal)) {
+                    result = `🔵 ${metal} + HCl → ${metal}Cl₂ + H₂ ↑<br>👉 Có bọt khí Hydro thoát ra mạnh!`;
+                    color = '#d5f5e3';
+                } else {
+                    result = `⚫ ${metal} + HCl → Không phản ứng<br>👉 Kim loại không tan, không có khí thoát ra`;
+                    color = '#f8f9fa';
+                }
+            }
+            else if (solution === 'CuSO₄') {
+                if (['K', 'Na', 'Ca', 'Mg', 'Al', 'Zn', 'Fe'].includes(metal)) {
+                    result = `🔵 ${metal} + CuSO₄ → ${metal}SO₄ + Cu ↓<br>👉 Xuất hiện lớp đồng màu đỏ bám trên kim loại!`;
+                    color = '#d5f5e3';
+                } else {
+                    result = `⚫ ${metal} + CuSO₄ → Không phản ứng<br>👉 Không có hiện tượng gì xảy ra`;
+                    color = '#f8f9fa';
+                }
+            }
+            else if (solution === 'AgNO₃') {
+                if (['K', 'Na', 'Ca', 'Mg', 'Al', 'Zn', 'Fe', 'Cu'].includes(metal)) {
+                    result = `🔵 ${metal} + AgNO₃ → ${metal}(NO₃)₂ + Ag ↓<br>👉 Xuất hiện lớp bạc màu xám trắng bám trên kim loại!`;
+                    color = '#d5f5e3';
+                } else {
+                    result = `⚫ ${metal} + AgNO₃ → Không phản ứng<br>👉 Không có hiện tượng gì xảy ra`;
+                    color = '#f8f9fa';
+                }
+            }
+            else if (solution === 'H₂O') {
+                if (['K', 'Na', 'Ca'].includes(metal)) {
+                    result = `🔵 ${metal} + H₂O → ${metal}OH + H₂ ↑<br>👉 Kim loại tan, có bọt khí thoát ra!`;
+                    color = '#d5f5e3';
+                } else {
+                    result = `⚫ ${metal} + H₂O → Không phản ứng<br>👉 Kim loại không tan trong nước`;
+                    color = '#f8f9fa';
+                }
+            }
+            
+            resultElement.innerHTML = result;
+            resultElement.style.background = color;
+            resultElement.style.color = '#2c3e50';
+            
+            totalScore += 5;
+            updateScore();
+        }
+
+        function resetExperiment() {
+            document.querySelectorAll('.lab-item').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.getElementById('experimentResult').innerHTML = 'Kết quả thí nghiệm sẽ hiển thị ở đây...';
+            document.getElementById('experimentResult').style.background = '#f8f9fa';
+            document.getElementById('experimentResult').style.color = '#2c3e50';
+        }
+
+        // ========== HÀM ĐIỀU HƯỚNG CHUNG ==========
+        function showGame(gameNumber) {
+            document.querySelectorAll('.game-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            switch(gameNumber) {
+                case 1:
+                    document.getElementById('game1').classList.add('active');
+                    initializeGame1();
+                    break;
+                case 2:
+                    document.getElementById('game2').classList.add('active');
+                    initializeGame2();
+                    break;
+                case 3:
+                    document.getElementById('game3').classList.add('active');
+                    initializeGame3();
+                    break;
+            }
+        }
+
+        function showGameSelection() {
+            document.querySelectorAll('.game-container').forEach(container => {
+                container.classList.remove('active');
+            });
+        }
+
+        function updateScore() {
+            document.getElementById('totalScore').textContent = totalScore;
+        }
+
+        // ========== KHỞI TẠO BAN ĐẦU ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            updateScore();
+        });
+    </script>
+</body>
+</html>
